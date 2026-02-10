@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>عداد النقرات العالمي | Global Clicker</title>
+    <title>Global Clicker | العداد العالمي</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         :root {
@@ -24,10 +24,11 @@
             align-items: center;
             min-height: 100vh;
             overflow-x: hidden;
+            user-select: none;
         }
 
         .header {
-            padding: 40px 20px;
+            padding: 30px 20px;
             text-align: center;
         }
 
@@ -40,108 +41,95 @@
             font-weight: 800;
         }
 
-        /* العداد الرئيسي */
-        .score-container {
-            font-size: 5rem;
-            font-weight: 900;
-            margin: 10px 0;
-            font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+        .stats-bar {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin: 15px 0;
+            font-size: 0.9rem;
+            display: flex;
+            gap: 20px;
+            color: #94a3b8;
         }
 
-        /* زر النقر - ستايل PopCat */
+        .score-container {
+            font-size: 5.5rem;
+            font-weight: 900;
+            margin: 5px 0;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 30px rgba(239, 68, 68, 0.4);
+        }
+
         .click-area {
             position: relative;
-            margin: 40px 0;
+            margin: 20px 0;
         }
 
         #clickBtn {
-            width: 220px;
-            height: 220px;
+            width: 200px;
+            height: 200px;
             background-color: var(--primary);
-            border: 10px solid #7f1d1d;
+            border: 8px solid #7f1d1d;
             border-radius: 50%;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 5rem;
+            font-size: 4rem;
             color: white;
-            transition: transform 0.05s;
+            transition: transform 0.05s, box-shadow 0.05s;
             box-shadow: 0 15px 0 #7f1d1d, 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             outline: none;
             -webkit-tap-highlight-color: transparent;
         }
 
         #clickBtn:active {
-            transform: translateY(10px) scale(0.95);
+            transform: translateY(8px) scale(0.96);
             box-shadow: 0 5px 0 #7f1d1d, 0 10px 20px rgba(0, 0, 0, 0.5);
         }
 
-        /* قائمة المتصدرين */
         .leaderboard {
             width: 90%;
-            max-width: 500px;
+            max-width: 450px;
             background: var(--card);
             border-radius: 20px;
-            padding: 25px;
+            padding: 20px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.3);
             margin-bottom: 50px;
+            border: 1px solid rgba(255,255,255,0.05);
         }
 
         .leaderboard h2 {
             text-align: center;
-            margin-top: 0;
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
+            font-size: 1.3rem;
             color: var(--accent);
+            margin-bottom: 20px;
         }
 
         .rank-item {
             display: flex;
             align-items: center;
-            padding: 12px 15px;
+            padding: 12px 10px;
             border-bottom: 1px solid rgba(255,255,255,0.05);
-            transition: background 0.3s;
         }
 
-        .rank-item:last-child { border-bottom: none; }
+        .rank-number { width: 35px; font-weight: bold; color: var(--accent); }
+        .country-info { flex-grow: 1; display: flex; align-items: center; gap: 12px; }
+        .click-count { font-weight: 800; color: #10b981; }
 
-        .rank-number {
-            width: 30px;
-            font-weight: bold;
-            color: var(--accent);
-        }
-
-        .country-info {
-            flex-grow: 1;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 1.1rem;
-        }
-
-        .click-count {
-            font-weight: 800;
-            color: #10b981;
-        }
-
-        /* تأثير النقرة الطائرة */
         .plus-one {
-            position: absolute;
+            position: fixed;
             color: var(--accent);
-            font-weight: bold;
-            font-size: 2rem;
+            font-weight: 900;
+            font-size: 2.2rem;
             pointer-events: none;
-            animation: flyUp 0.8s ease-out forwards;
+            animation: flyUp 0.7s ease-out forwards;
+            z-index: 100;
         }
 
         @keyframes flyUp {
-            0% { transform: translateY(0) opacity(1); }
-            100% { transform: translateY(-100px) opacity(0); }
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-120px); opacity: 0; }
         }
     </style>
 </head>
@@ -149,107 +137,106 @@
 
     <div class="header">
         <h1>GLOBAL CLICKER</h1>
+        
+        <div class="stats-bar">
+            <span><i class="fas fa-users"></i> الزوار: <span id="visitorCount">0</span></span>
+            <span id="userLocation"><i class="fas fa-spinner fa-spin"></i> تحديد الموقع...</span>
+        </div>
+
         <div class="score-container" id="totalScore">0</div>
-        <div id="userLocation" style="color: #94a3b8; font-size: 0.9rem;">جاري تحديد موقعك...</div>
     </div>
 
     <div class="click-area">
         <button id="clickBtn">
-            <i class="fas fa-hand-pointer"></i>
+            <i class="fas fa-mouse"></i>
         </button>
     </div>
 
     <div class="leaderboard">
-        <h2><i class="fas fa-crown"></i> توب الدول</h2>
+        <h2><i class="fas fa-trophy"></i> أفضل 10 دول</h2>
         <div id="leaderboardList">
-            <p style="text-align: center;">جاري تحميل النتائج...</p>
+            <p style="text-align: center;">جاري التحميل...</p>
         </div>
     </div>
 
     <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbyQQK5n05isvWbjHVGm6a0a9CPm8J8zso0YkFpd540vVXnnjd43NwyKOIaq8SmdjJcCaA/exec';
-        let userCountryCode = "IQ"; // افتراضي العراق
-        let userCountryName = "Iraq";
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbxnLJQTgFGb11Gdwzm0qJ-QWhJk1D_fZlUrZwKMPL0LUHjUrhufscbJnWw8MCNdXBceog/exec';
+        let userCountryCode = "IQ";
+        let localTotal = 0;
 
-        // 1. جلب موقع المستخدم
-        async function initLocation() {
+        // جلب الموقع وزيادة عدد الزوار (init)
+        async function initialize() {
             try {
-                const res = await fetch('https://ipapi.co/json/');
+                // 1. تحديد الموقع
+                const locRes = await fetch('https://ipapi.co/json/');
+                const locData = await locRes.json();
+                userCountryCode = locData.country_code || "IQ";
+                document.getElementById('userLocation').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${locData.country_name}`;
+
+                // 2. إرسال طلب الدخول (الزوار)
+                const res = await fetch(`${scriptURL}?action=init`);
                 const data = await res.json();
-                userCountryCode = data.country_code;
-                userCountryName = data.country_name;
-                document.getElementById('userLocation').innerHTML = `<i class="fas fa-map-marker-alt"></i> أنت تنقر من: ${userCountryName}`;
+                updateUI(data);
             } catch (e) {
-                console.log("فشل تحديد الموقع، استخدمنا الموقع الافتراضي.");
+                console.error("Init error");
+                // إذا فشل الـ init نحاول جلب البيانات العادية على الأقل
+                fetchData();
             }
         }
 
-        // 2. تحديث الواجهة
         function updateUI(data) {
-            document.getElementById('totalScore').innerText = data.total.toLocaleString();
+            if (data.total > localTotal) {
+                localTotal = data.total;
+                document.getElementById('totalScore').innerText = localTotal.toLocaleString();
+            }
+            document.getElementById('visitorCount').innerText = data.visitors.toLocaleString();
             
             const list = document.getElementById('leaderboardList');
             list.innerHTML = '';
-            
             data.leaderboard.forEach((item, index) => {
-                const countryCode = item[0];
-                const count = item[1];
-                
                 list.innerHTML += `
                     <div class="rank-item">
                         <span class="rank-number">#${index + 1}</span>
                         <div class="country-info">
-                            <img src="https://flagcdn.com/24x18/${countryCode.toLowerCase()}.png" width="24" height="18">
-                            <span>${countryCode}</span>
+                            <img src="https://flagcdn.com/w40/${item[0].toLowerCase()}.png" width="30">
+                            <span>${item[0]}</span>
                         </div>
-                        <span class="click-count">${count.toLocaleString()}</span>
-                    </div>
-                `;
+                        <span class="click-count">${item[1].toLocaleString()}</span>
+                    </div>`;
             });
         }
 
-        // 3. جلب البيانات من السيرفر
         async function fetchData() {
             try {
                 const res = await fetch(`${scriptURL}?action=get`);
                 const data = await res.json();
                 updateUI(data);
-            } catch (e) { console.error("Data error"); }
+            } catch (e) { console.error("Update error"); }
         }
 
-        // 4. معالجة النقرة
-        const btn = document.getElementById('clickBtn');
-        btn.addEventListener('click', async (e) => {
-            // تأثير +1 طائر
+        document.getElementById('clickBtn').addEventListener('mousedown', (e) => {
+            localTotal++;
+            document.getElementById('totalScore').innerText = localTotal.toLocaleString();
             createPlusOne(e.clientX, e.clientY);
             
-            // اهتزاز الموبايل (إذا مدعوم)
-            if(navigator.vibrate) navigator.vibrate(50);
-
-            try {
-                const res = await fetch(`${scriptURL}?action=increment&country=${userCountryCode}`);
-                const data = await res.json();
-                updateUI(data);
-            } catch (e) { console.error("Click error"); }
+            // إرسال النقرة في الخلفية
+            fetch(`${scriptURL}?action=increment&country=${userCountryCode}`)
+                .then(res => res.json())
+                .then(data => updateUI(data));
         });
 
         function createPlusOne(x, y) {
             const el = document.createElement('div');
             el.className = 'plus-one';
             el.innerText = '+1';
-            el.style.left = `${x}px`;
-            el.style.top = `${y}px`;
-            el.style.position = 'fixed';
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
             document.body.appendChild(el);
-            setTimeout(() => el.remove(), 800);
+            setTimeout(() => el.remove(), 700);
         }
 
-        // تشغيل البداية
-        initLocation();
-        fetchData();
-        
-        // تحديث كل 5 ثوانٍ لمواكبة نقرات العالم
-        setInterval(fetchData, 5000);
+        initialize();
+        setInterval(fetchData, 7000); // تحديث كل 7 ثوانٍ
     </script>
 </body>
 </html>
